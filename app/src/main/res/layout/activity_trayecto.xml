@@ -117,15 +117,32 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/tvUltimaCoordenada" />
 
-    <Button
-        android:id="@+id/btnCaptura"
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:id="@+id/acciones"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:text="@string/iniciar_captura"
+        android:layout_marginHorizontal="24dp"
+        android:gravity="center"
+        android:orientation="horizontal"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/tvEstado"
-        app:layout_constraintVertical_bias="0.35" />
+        app:layout_constraintVertical_bias="0.35">
+
+        <Button
+            android:id="@+id/btnCaptura"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/iniciar_captura" />
+
+        <Button
+            android:id="@+id/btnPausar"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:enabled="false"
+            android:text="@string/pausar_captura" />
+    </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

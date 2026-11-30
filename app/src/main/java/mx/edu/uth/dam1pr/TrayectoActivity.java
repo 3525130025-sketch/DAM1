@@ -46,6 +46,7 @@ public class TrayectoActivity extends AppCompatActivity {
 
     private EditText etTrayecto;
     private Button btnCaptura;
+    private Button btnPausar;
     private Chronometer cronometro;
     private TextView tvEstado;
     private TextView tvUltimaCoordenada;
@@ -55,8 +56,11 @@ public class TrayectoActivity extends AppCompatActivity {
     private LocationCallback locationCallback;
     private Location ultimaUbicacion;
     private boolean capturando;
+    private boolean pausado;
+    private boolean ubicacionRecibida;
     private int puntosEnviados;
     private double distanciaMetros;
+    private long tiempoAcumuladoMs;
     private String usuario;
     private String trayecto;
 
@@ -84,6 +88,7 @@ public class TrayectoActivity extends AppCompatActivity {
 
         etTrayecto = findViewById(R.id.etTrayecto);
         btnCaptura = findViewById(R.id.btnCaptura);
+        btnPausar = findViewById(R.id.btnPausar);
         cronometro = findViewById(R.id.cronometro);
         tvEstado = findViewById(R.id.tvEstado);
         tvUltimaCoordenada = findViewById(R.id.tvUltimaCoordenada);
@@ -95,7 +100,7 @@ public class TrayectoActivity extends AppCompatActivity {
         locationCallback = new LocationCallback() {
             @Override
             public void onLocationResult(@NonNull LocationResult locationResult) {
-                if (!capturando) {
+                if (!capturando || pausado) {
                     return;
                 }
 
@@ -108,7 +113,9 @@ public class TrayectoActivity extends AppCompatActivity {
                     distanciaMetros += ultimaUbicacion.distanceTo(ubicacion);
                 }
                 ultimaUbicacion = ubicacion;
+                ubicacionRecibida = true;
                 actualizarMetricas();
+                actualizarEstado();
 
                 enviarCoordenada(ubicacion.getLatitude(), ubicacion.getLongitude());
             }
@@ -119,6 +126,14 @@ public class TrayectoActivity extends AppCompatActivity {
                 detenerCaptura();
             } else {
                 validarYComenzar();
+            }
+        });
+
+        btnPausar.setOnClickListener(view -> {
+            if (pausado) {
+                reanudarCaptura();
+            } else {
+                pausarCaptura();
             }
         });
 
@@ -166,8 +181,76 @@ public class TrayectoActivity extends AppCompatActivity {
                 == PackageManager.PERMISSION_GRANTED;
     }
 
-    @SuppressLint("MissingPermission")
     private void iniciarCaptura() {
+        capturando = true;
+        pausado = false;
+        ubicacionRecibida = false;
+        puntosEnviados = 0;
+        distanciaMetros = 0;
+        ultimaUbicacion = null;
+        tiempoAcumuladoMs = 0;
+        etTrayecto.setEnabled(false);
+        btnCaptura.setText(R.string.detener_captura);
+        btnPausar.setEnabled(true);
+        btnPausar.setText(R.string.pausar_captura);
+        tvUltimaCoordenada.setText(R.string.sin_coordenadas);
+        actualizarMetricas();
+        actualizarEstado();
+        cronometro.setBase(SystemClock.elapsedRealtime());
+        cronometro.start();
+        solicitarUbicaciones();
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+    }
+
+    private void pausarCaptura() {
+        if (!capturando || pausado) {
+            return;
+        }
+
+        clienteUbicacion.removeLocationUpdates(locationCallback);
+        tiempoAcumuladoMs = SystemClock.elapsedRealtime() - cronometro.getBase();
+        cronometro.stop();
+        pausado = true;
+        ultimaUbicacion = null;
+        btnPausar.setText(R.string.reanudar_captura);
+        actualizarEstado();
+    }
+
+    private void reanudarCaptura() {
+        if (!capturando || !pausado) {
+            return;
+        }
+
+        if (!tienePermisoUbicacion()) {
+            Toast.makeText(this, R.string.permiso_ubicacion_requerido, Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        pausado = false;
+        btnPausar.setText(R.string.pausar_captura);
+        solicitarUbicaciones();
+        cronometro.setBase(SystemClock.elapsedRealtime() - tiempoAcumuladoMs);
+        cronometro.start();
+        actualizarEstado();
+    }
+
+    private void detenerCaptura() {
+        clienteUbicacion.removeLocationUpdates(locationCallback);
+        cronometro.stop();
+        capturando = false;
+        pausado = false;
+        tiempoAcumuladoMs = 0;
+        ultimaUbicacion = null;
+        etTrayecto.setEnabled(true);
+        btnCaptura.setText(R.string.iniciar_captura);
+        btnPausar.setEnabled(false);
+        btnPausar.setText(R.string.pausar_captura);
+        actualizarEstado();
+        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+    }
+
+    @SuppressLint("MissingPermission")
+    private void solicitarUbicaciones() {
         int prioridad = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
                 == PackageManager.PERMISSION_GRANTED
                 ? Priority.PRIORITY_HIGH_ACCURACY
@@ -176,29 +259,18 @@ public class TrayectoActivity extends AppCompatActivity {
                 .setMinUpdateIntervalMillis(INTERVALO_MS / 2)
                 .build();
         clienteUbicacion.requestLocationUpdates(locationRequest, locationCallback, Looper.getMainLooper());
-        capturando = true;
-        puntosEnviados = 0;
-        distanciaMetros = 0;
-        ultimaUbicacion = null;
-        etTrayecto.setEnabled(false);
-        btnCaptura.setText(R.string.detener_captura);
-        tvUltimaCoordenada.setText(R.string.sin_coordenadas);
-        tvEstado.setText(R.string.esperando_coordenada);
-        actualizarMetricas();
-        cronometro.setBase(SystemClock.elapsedRealtime());
-        cronometro.start();
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     }
 
-    private void detenerCaptura() {
-        clienteUbicacion.removeLocationUpdates(locationCallback);
-        cronometro.stop();
-        capturando = false;
-        ultimaUbicacion = null;
-        etTrayecto.setEnabled(true);
-        btnCaptura.setText(R.string.iniciar_captura);
-        tvEstado.setText(getString(R.string.captura_detenida, puntosEnviados, formatearDistancia()));
-        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+    private void actualizarEstado() {
+        if (!capturando) {
+            tvEstado.setText(getString(R.string.captura_detenida, puntosEnviados, formatearDistancia()));
+        } else if (pausado) {
+            tvEstado.setText(R.string.captura_en_pausa);
+        } else if (!ubicacionRecibida) {
+            tvEstado.setText(R.string.esperando_coordenada);
+        } else {
+            tvEstado.setText(R.string.capturando);
+        }
     }
 
     private void enviarCoordenada(double latitud, double longitud) {
@@ -218,8 +290,8 @@ public class TrayectoActivity extends AppCompatActivity {
                         if (response.isSuccessful() && body != null && body.isGuardado()) {
                             puntosEnviados++;
                             actualizarMetricas();
-                            tvEstado.setText(R.string.capturando);
-                        } else {
+                            actualizarEstado();
+                        } else if (!pausado) {
                             tvEstado.setText(getString(R.string.error_servidor, response.code()));
                         }
                     }
@@ -227,7 +299,7 @@ public class TrayectoActivity extends AppCompatActivity {
                     @Override
                     public void onFailure(@NonNull Call<CoordenadaResponse> call,
                                           @NonNull Throwable throwable) {
-                        if (!capturando) {
+                        if (!capturando || pausado) {
                             return;
                         }
                         tvEstado.setText(R.string.error_conexion_coordenada);
@@ -245,6 +317,14 @@ public class TrayectoActivity extends AppCompatActivity {
             return getString(R.string.distancia_metros, distanciaMetros);
         }
         return getString(R.string.distancia_kilometros, distanciaMetros / 1000);
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        if (capturando) {
+            detenerCaptura();
+        }
     }
 
     @Override

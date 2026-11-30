@@ -15,7 +15,10 @@
     <string name="aviso_coordenadas">No cierres la aplicación mientras se capturan las coordenadas.</string>
     <string name="iniciar_captura">Iniciar captura</string>
     <string name="detener_captura">Detener captura</string>
+    <string name="pausar_captura">Pausar</string>
+    <string name="reanudar_captura">Reanudar</string>
     <string name="captura_inicial">Captura detenida</string>
+    <string name="captura_en_pausa">Captura en pausa</string>
     <string name="captura_detenida">Captura detenida. Puntos: %1$d · Distancia: %2$s</string>
     <string name="esperando_coordenada">Capturando... esperando la primera coordenada</string>
     <string name="capturando">Capturando...</string>
