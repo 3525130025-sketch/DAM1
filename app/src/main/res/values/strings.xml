@@ -8,6 +8,35 @@
     <string name="previous">Previous</string>
     <string name="hello_word">Hello word</string>
 
+    <string name="usuario_invitado">Invitado</string>
+    <string name="registro_trayecto">Registro del trayecto</string>
+    <string name="nombre_trayecto">Nombre del trayecto</string>
+    <string name="ejemplo_trayecto">Ej. Caja UTH</string>
+    <string name="aviso_coordenadas">No cierres la aplicación mientras se capturan las coordenadas.</string>
+    <string name="iniciar_captura">Iniciar captura</string>
+    <string name="detener_captura">Detener captura</string>
+    <string name="pausar_captura">Pausar</string>
+    <string name="reanudar_captura">Reanudar</string>
+    <string name="captura_inicial">Captura detenida</string>
+    <string name="captura_en_pausa">Captura en pausa</string>
+    <string name="captura_detenida">Captura detenida. Puntos: %1$d · Distancia: %2$s</string>
+    <string name="esperando_coordenada">Capturando... esperando la primera coordenada</string>
+    <string name="capturando">Capturando...</string>
+    <string name="cronometro_inicial">00:00</string>
+    <string name="distancia_inicial">Distancia: 0 m</string>
+    <string name="distancia_recorrida">Distancia: %1$s</string>
+    <string name="distancia_metros">%1$.0f m</string>
+    <string name="distancia_kilometros">%1$.2f km</string>
+    <string name="puntos_inicial">Puntos enviados: 0</string>
+    <string name="puntos_enviados">Puntos enviados: %1$d</string>
+    <string name="sin_coordenadas">Última coordenada: sin datos</string>
+    <string name="ultima_coordenada">Latitud: %1$.6f, Longitud: %2$.6f</string>
+    <string name="trayecto_requerido">Escribe el nombre del trayecto</string>
+    <string name="permiso_ubicacion_requerido">Se necesita el permiso de ubicación</string>
+    <string name="detener_antes_salir">Detén la captura antes de salir</string>
+    <string name="error_servidor">El servidor respondió con error (%1$d)</string>
+    <string name="error_conexion_coordenada">Sin conexión, se reintentará con la siguiente coordenada</string>
+
     <string name="lorem_ipsum">
         Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nam in scelerisque sem. Mauris
         volutpat, dolor id interdum ullamcorper, risus dolor egestas lectus, sit amet mattis purus
