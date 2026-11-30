@@ -33,6 +33,7 @@ public class ListaTrayectos extends AppCompatActivity {
     private EditText etBuscar;
     private TrayectoAdapter adapter;
     private String usuario;
+    private View cardBuscar;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -43,6 +44,7 @@ public class ListaTrayectos extends AppCompatActivity {
         progress = findViewById(R.id.progress);
         tvMensaje = findViewById(R.id.tvMensaje);
         etBuscar = findViewById(R.id.etBuscar);
+        cardBuscar = findViewById(R.id.cardBuscar);
 
         etBuscar.addTextChangedListener(new TextWatcher() {
             @Override
@@ -64,7 +66,6 @@ public class ListaTrayectos extends AppCompatActivity {
         });
 
         rvTrayecto.setLayoutManager(new LinearLayoutManager(this));
-        rvTrayecto.addItemDecoration(new DividerItemDecoration(this, DividerItemDecoration.VERTICAL));
 
         usuario = getIntent().getStringExtra("usuario");
         if (usuario == null) {
@@ -88,7 +89,7 @@ public class ListaTrayectos extends AppCompatActivity {
                             adapter = new TrayectoAdapter(body.getTrayectos(),
                                     trayecto -> abrirTrayecto(trayecto));
                             rvTrayecto.setAdapter(adapter);
-                            etBuscar.setVisibility(View.VISIBLE);
+                            cardBuscar.setVisibility(View.VISIBLE);
                         } else {
                             String msg = (body != null && body.getMensaje() != null) ? body.getMensaje() : "Aún no hay trayectos registrados para " + usuario;
                             mostrarMensaje(msg);
