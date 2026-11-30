@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="300dp"
+    android:height="140dp"
+    android:viewportWidth="300"
+    android:viewportHeight="140">
+
+    <!-- Fondo mapa -->
+    <path android:fillColor="#D6E8FA" android:pathData="M0,0h300v140h-300z"/>
+
+    <!-- Parque verde -->
+    <path android:fillColor="#B8E3C0" android:pathData="M0,0h95v70h-95z"/>
+    <path android:fillColor="#8FD0A0" android:pathData="M20,15a12,12 0,1 1 24,0a12,12 0,1 1 -24,0z"/>
+    <path android:fillColor="#8FD0A0" android:pathData="M55,40a10,10 0,1 1 20,0a10,10 0,1 1 -20,0z"/>
+
+    <!-- Río -->
+    <path android:fillColor="#7CC3E8" android:pathData="M180,0 C200,40 160,70 190,100 C210,120 200,140 220,140 L300,140 L300,0 Z"/>
+
+    <!-- Calles principales -->
+    <path android:fillColor="#FFFFFF" android:pathData="M0,75h300v14h-300z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M110,0h14v140h-14z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M0,105 C80,95 180,115 300,100 L300,112 C180,127 80,108 0,118z"/>
+
+    <!-- Callecitas chiquitas -->
+    <path android:fillColor="#EAF2FB" android:pathData="M130,0h6v140h-6z"/>
+    <path android:fillColor="#EAF2FB" android:pathData="M0,40h300v5h-300z"/>
+    <path android:fillColor="#EAF2FB" android:pathData="M200,0h5v140h-5z"/>
+
+    <!-- Casitas -->
+    <path android:fillColor="#FFD98E" android:pathData="M140,30h18v14h-18z"/>
+    <path android:fillColor="#FFB8B8" android:pathData="M230,30h16v12h-16z"/>
+    <path android:fillColor="#C9B8FF" android:pathData="M150,105h16v12h-16z"/>
+
+    <!-- Pin bonito -->
+    <path android:fillColor="#0E5AAC" android:pathData="M190,45 m-16,0 a16,16 0,1 1 32,0 a16,16 0,1 1 -32,0"/>
+    <path android:fillColor="#0E5AAC" android:pathData="M190,58 L198,78 L190,72 L182,78z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M190,50 m-7,0 a7,7 0,1 1 14,0 a7,7 0,1 1 -14,0"/>
+
+    <!-- Pin chiquito rojo -->
+    <path android:fillColor="#FF5A5A" android:pathData="M250,95 m-9,0 a9,9 0,1 1 18,0 a9,9 0,1 1 -18,0"/>
+    <path android:fillColor="#FF5A5A" android:pathData="M250,102 L254,114 L250,110 L246,114z"/>
+
+</vector>
