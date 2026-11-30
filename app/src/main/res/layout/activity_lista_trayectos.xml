@@ -36,7 +36,6 @@
             android:textSize="14sp" />
     </LinearLayout>
 
-    <!-- Buscador (se muestra desde Java) -->
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/cardBuscar"
         android:layout_width="match_parent"
