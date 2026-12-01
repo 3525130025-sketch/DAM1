@@ -2,7 +2,10 @@ package mx.edu.uth.dam1pr;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.View;
+import android.widget.EditText;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -27,7 +30,10 @@ public class ListaTrayectos extends AppCompatActivity {
     private RecyclerView rvTrayecto;
     private ProgressBar progress;
     private TextView tvMensaje;
+    private EditText etBuscar;
+    private TrayectoAdapter adapter;
     private String usuario;
+    private View cardBuscar;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -37,9 +43,29 @@ public class ListaTrayectos extends AppCompatActivity {
         rvTrayecto = findViewById(R.id.rvTrayectos);
         progress = findViewById(R.id.progress);
         tvMensaje = findViewById(R.id.tvMensaje);
+        etBuscar = findViewById(R.id.etBuscar);
+        cardBuscar = findViewById(R.id.cardBuscar);
+
+        etBuscar.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) { }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                if (adapter == null) return;
+                int resultados = adapter.filtrar(s.toString());
+                if (resultados == 0) {
+                    mostrarMensaje("Sin resultados para \"" + s.toString().trim() + "\"");
+                } else {
+                    tvMensaje.setVisibility(View.GONE);
+                }
+            }
+        });
 
         rvTrayecto.setLayoutManager(new LinearLayoutManager(this));
-        rvTrayecto.addItemDecoration(new DividerItemDecoration(this, DividerItemDecoration.VERTICAL));
 
         usuario = getIntent().getStringExtra("usuario");
         if (usuario == null) {
@@ -60,8 +86,10 @@ public class ListaTrayectos extends AppCompatActivity {
                         TrayectoResponse body = response.body();
 
                         if (response.isSuccessful() && body != null && body.isEncontrado() && body.getTrayectos() != null && !body.getTrayectos().isEmpty()) {
-                            rvTrayecto.setAdapter(new TrayectoAdapter(body.getTrayectos(),
-                                    trayecto -> abrirTrayecto(trayecto)));
+                            adapter = new TrayectoAdapter(body.getTrayectos(),
+                                    trayecto -> abrirTrayecto(trayecto));
+                            rvTrayecto.setAdapter(adapter);
+                            cardBuscar.setVisibility(View.VISIBLE);
                         } else {
                             String msg = (body != null && body.getMensaje() != null) ? body.getMensaje() : "Aún no hay trayectos registrados para " + usuario;
                             mostrarMensaje(msg);

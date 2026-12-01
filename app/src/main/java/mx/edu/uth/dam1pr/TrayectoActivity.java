@@ -59,6 +59,7 @@ public class TrayectoActivity extends AppCompatActivity {
     private boolean pausado;
     private boolean ubicacionRecibida;
     private int puntosEnviados;
+    private int sesionCaptura;
     private double distanciaMetros;
     private long tiempoAcumuladoMs;
     private String usuario;
@@ -182,6 +183,7 @@ public class TrayectoActivity extends AppCompatActivity {
     }
 
     private void iniciarCaptura() {
+        sesionCaptura++;
         capturando = true;
         pausado = false;
         ubicacionRecibida = false;
@@ -276,13 +278,14 @@ public class TrayectoActivity extends AppCompatActivity {
     private void enviarCoordenada(double latitud, double longitud) {
         tvUltimaCoordenada.setText(getString(R.string.ultima_coordenada, latitud, longitud));
 
+        final int sesion = sesionCaptura;
         WebApiAdapter.getApiService()
                 .guardarCoordenada(usuario, trayecto, String.valueOf(latitud), String.valueOf(longitud))
                 .enqueue(new Callback<CoordenadaResponse>() {
                     @Override
                     public void onResponse(@NonNull Call<CoordenadaResponse> call,
                                            @NonNull Response<CoordenadaResponse> response) {
-                        if (!capturando) {
+                        if (sesion != sesionCaptura || isFinishing() || isDestroyed()) {
                             return;
                         }
 
@@ -291,18 +294,24 @@ public class TrayectoActivity extends AppCompatActivity {
                             puntosEnviados++;
                             actualizarMetricas();
                             actualizarEstado();
-                        } else if (!pausado) {
-                            tvEstado.setText(getString(R.string.error_servidor, response.code()));
+                        } else if (capturando && !pausado) {
+                            String mensaje = body != null ? body.getMensaje() : null;
+                            if (mensaje == null || mensaje.trim().isEmpty()) {
+                                mensaje = getString(R.string.error_servidor, response.code());
+                            }
+                            tvEstado.setText(mensaje);
                         }
                     }
 
                     @Override
                     public void onFailure(@NonNull Call<CoordenadaResponse> call,
                                           @NonNull Throwable throwable) {
-                        if (!capturando || pausado) {
+                        if (sesion != sesionCaptura || isFinishing() || isDestroyed()) {
                             return;
                         }
-                        tvEstado.setText(R.string.error_conexion_coordenada);
+                        if (capturando && !pausado) {
+                            tvEstado.setText(R.string.error_conexion_coordenada);
+                        }
                     }
                 });
     }
