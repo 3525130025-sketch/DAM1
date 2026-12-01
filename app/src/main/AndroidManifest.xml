@@ -16,17 +16,21 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.DAM1pR">
         <activity
-            android:name=".MainActivity"
+            android:name=".inicioActivity"
             android:exported="true"
-            android:label="@string/title_activity_main2"
-            android:theme="@style/Theme.DAM1pR"
-            android:windowSoftInputMode="adjustResize">
+            android:theme="@style/Theme.DAM1pR">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:label="@string/title_activity_main2"
+            android:theme="@style/Theme.DAM1pR"
+            android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".MenuIndex"
             android:exported="false"
