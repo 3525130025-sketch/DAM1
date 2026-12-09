@@ -42,6 +42,7 @@
         <activity
             android:name=".TrayectoActivity"
             android:exported="false"
+            android:launchMode="singleTop"
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".ListaTrayectos"
@@ -56,6 +57,10 @@
             android:label="MapaTrayecto"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+<<<<<<< HEAD
+=======
+
+>>>>>>> 00cbe86353153d9a8dfd195bb8531da7903e0e17
         <service
             android:name=".CapturaService"
             android:exported="false"
